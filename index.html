@@ -65,14 +65,66 @@
 
     <!-- التطبيق الرئيسي -->
     <div id="mainApp" class="hidden">
-        <header class="bg-primary text-white p-4 sticky top-0 z-50">
+        <header class="bg-primary text-white p-4 sticky top-0 z-50 shadow-sm">
             <div class="max-w-6xl mx-auto flex justify-between items-center">
-                <h1 class="text-xl font-bold">Abuda Market Services</h1>
+                <h1 class="text-xl font-bold"><i class="fa fa-shopping-basket mr-2"></i>Abuda Market Services</h1>
                 <button type="button" onclick="logout()" class="text-white/90 hover:text-white"><i class="fa fa-sign-out mr-1"></i> خروج</button>
             </div>
         </header>
 
         <div class="max-w-6xl mx-auto p-4">
+            <!-- شريط الإجماليات والإحصائيات السريعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white rounded-xl p-4 card-shadow border-r-4 border-primary">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold">إجمالي ديون العملاء (لنا)</p>
+                            <p id="statTotalCustomerDebts" class="text-2xl font-bold text-primary mt-1">0 جنيه</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-full bg-green-50 flex items-center justify-center text-primary text-xl">
+                            <i class="fa fa-arrow-down"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 card-shadow border-r-4 border-danger">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold">إجمالي مستحقات الموردين (علينا)</p>
+                            <p id="statTotalSupplierDebts" class="text-2xl font-bold text-danger mt-1">0 جنيه</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-full bg-red-50 flex items-center justify-center text-danger text-xl">
+                            <i class="fa fa-arrow-up"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 card-shadow border-r-4 border-blue-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold">صافي الموقف المالي</p>
+                            <p id="statNetBalance" class="text-2xl font-bold text-blue-600 mt-1">0 جنيه</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-xl">
+                            <i class="fa fa-balance-scale"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 card-shadow border-r-4 border-secondary">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold">عدد العملاء / التجار</p>
+                            <p id="statCounts" class="text-lg font-bold text-gray-800 mt-1">0 عميل | 0 تاجر</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-full bg-orange-50 flex items-center justify-center text-secondary text-xl">
+                            <i class="fa fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل بين التبويبات -->
             <div class="flex mb-6 bg-white rounded-xl p-1 card-shadow">
                 <button type="button" id="tabBtn-suppliers" class="tab-btn flex-1 py-3 rounded-lg font-semibold bg-primary text-white" onclick="switchTab('suppliers')"><i class="fa fa-truck mr-1"></i> الموردين</button>
                 <button type="button" id="tabBtn-customers" class="tab-btn flex-1 py-3 rounded-lg font-semibold" onclick="switchTab('customers')"><i class="fa fa-users mr-1"></i> العملاء</button>
@@ -81,20 +133,20 @@
 
             <!-- تبويب الموردين -->
             <div id="suppliersTab" class="tab-content">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                     <h2 class="text-xl font-bold">قائمة الموردين والتجار</h2>
-                    <button type="button" onclick="openAddSupplierModal()" class="bg-primary text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة تاجر جديد</button>
+                    <button type="button" onclick="openAddSupplierModal()" class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة تاجر جديد</button>
                 </div>
                 <div id="suppliersList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- تبويب العملاء -->
             <div id="customersTab" class="tab-content hidden">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-bold">الديون على العملاء</h2>
-                    <button type="button" onclick="openAddCustomerDebtModal()" class="bg-secondary text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة دين جديد</button>
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <h2 class="text-xl font-bold">حسابات وديون العملاء</h2>
+                    <button type="button" onclick="openAddCustomerModal()" class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة عميل / دين جديد</button>
                 </div>
-                <div id="customersDebtsList" class="space-y-3"></div>
+                <div id="customersDebtsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
 
             <!-- تبويب الإعدادات -->
@@ -179,20 +231,56 @@
         </div>
     </div>
 
-    <!-- نافذة إضافة دين عميل -->
-    <div id="addCustomerDebtModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+    <!-- نافذة إضافة عميل جديد أو دين أولي -->
+    <div id="addCustomerModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl p-6 w-full max-w-md">
-            <h3 class="text-xl font-bold mb-4">اضافة دين عميل جديد</h3>
+            <h3 class="text-xl font-bold mb-4">اضافة عميل / دين جديد</h3>
             <div class="space-y-4">
                 <input type="text" id="customerNameInput" placeholder="اسم العميل" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
-                <input type="number" step="0.01" id="customerAmountInput" placeholder="قيمة الدين" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <input type="number" step="0.01" id="customerAmountInput" placeholder="قيمة المشتريات / الدين الأولي" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
                 <input type="date" id="customerDateInput" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
                 <textarea id="customerNotesInput" placeholder="ملاحظات (اي الحاجات ال اخدها العميل)" class="w-full px-4 py-3 border border-gray-200 rounded-lg" rows="2"></textarea>
                 <div class="flex gap-3">
-                    <button type="button" onclick="closeModal('addCustomerDebtModal')" class="flex-1 bg-gray-200 py-3 rounded-lg font-semibold">الغاء</button>
-                    <button type="button" onclick="addCustomerDebt()" class="flex-1 bg-secondary text-white py-3 rounded-lg font-semibold">حفظ</button>
+                    <button type="button" onclick="closeModal('addCustomerModal')" class="flex-1 bg-gray-200 py-3 rounded-lg font-semibold">الغاء</button>
+                    <button type="button" onclick="addCustomer()" class="flex-1 bg-secondary text-white py-3 rounded-lg font-semibold">حفظ</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل حساب العميل (إضافة مشتريات جديدة أو دفع جزء) -->
+    <div id="customerDetailsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center gap-2 mb-4">
+                <h3 id="customerDetailsTitle" class="text-xl font-bold"></h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="settleFullCustomerDebt()" class="bg-green-100 hover:bg-green-200 text-primary px-3 py-1.5 rounded-lg text-sm font-semibold">
+                        <i class="fa fa-check mr-1"></i> تصفية الحساب بالكامل
+                    </button>
+                    <button type="button" onclick="deleteCurrentCustomer()" class="bg-red-100 hover:bg-red-200 text-danger px-3 py-1.5 rounded-lg text-sm font-semibold">
+                        <i class="fa fa-trash mr-1"></i> حذف العميل
+                    </button>
+                    <button type="button" onclick="closeModal('customerDetailsModal')" class="text-gray-500 text-2xl leading-none px-2">×</button>
+                </div>
+            </div>
+
+            <div class="mb-4 p-4 bg-orange-50 rounded-lg flex flex-wrap justify-between items-center gap-2">
+                <p class="font-bold text-lg">إجمالي الدين المتبقي على العميل: <span id="customerTotalAmount" class="text-danger"></span> جنيه</p>
+                <span id="customerStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+                <input type="number" step="0.01" id="customerNewAmount" placeholder="المبلغ" class="px-3 py-2 border border-gray-200 rounded-lg">
+                <select id="customerTransactionType" class="px-3 py-2 border border-gray-200 rounded-lg">
+                    <option value="add">إضافة مشتريات / زيادة دين</option>
+                    <option value="pay">دفع جزء من الحساب</option>
+                </select>
+                <button type="button" onclick="addCustomerTransaction()" class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-lg font-semibold">تسجيل العملية</button>
+            </div>
+            <input type="text" id="customerTransactionNote" placeholder="الحاجات التي اشتراها العميل أو ملاحظة الدفع (اختياري)" class="w-full px-3 py-2 border border-gray-200 rounded-lg mb-4">
+
+            <h4 class="font-semibold mb-2">سجل مشتريات ومدفوعات العميل:</h4>
+            <div id="customerTransactionsList" class="space-y-2"></div>
         </div>
     </div>
 
@@ -200,8 +288,66 @@
         const DEVICE_ACTIVATION_CODE = 'SAMER-2026-S8K4-M9X2';
         const DEVICE_STORAGE_KEY = 'abudaMarketAllowedDeviceToken';
 
-        let appData = JSON.parse(localStorage.getItem('supermarketAppData')) || { password: null, suppliers: [], customerDebts: [] };
+        let rawSavedData = JSON.parse(localStorage.getItem('supermarketAppData')) || { password: null, suppliers: [], customerDebts: [] };
         let currentViewSupplierId = null;
+        let currentViewCustomerId = null;
+
+        // تحويل وترقية هيكل بيانات العملاء ليدعم سجل المعاملات المتعددة مع الحفاظ على أي بيانات قديمة
+        function normalizeCustomerAccounts(list) {
+            if (!Array.isArray(list)) return [];
+            return list.map(item => {
+                if (Array.isArray(item.transactions)) {
+                    const total = Number(item.totalAmount) || 0;
+                    return {
+                        id: item.id || Date.now() + Math.random(),
+                        name: item.name || 'عميل',
+                        totalAmount: total,
+                        transactions: item.transactions
+                    };
+                }
+                const initialAmount = Number(item.amount) || 0;
+                const isPaid = Boolean(item.paid);
+                const txDate = item.date ? new Date(item.date).toISOString() : new Date().toISOString();
+                const transactions = [
+                    { date: txDate, amount: initialAmount, type: 'add', note: item.notes || 'مشتريات سابقة' }
+                ];
+                if (isPaid && initialAmount > 0) {
+                    transactions.push({ date: txDate, amount: initialAmount, type: 'pay', note: 'تم السداد بالكامل' });
+                }
+                return {
+                    id: item.id || Date.now() + Math.random(),
+                    name: item.name || 'عميل',
+                    totalAmount: isPaid ? 0 : initialAmount,
+                    transactions: transactions
+                };
+            });
+        }
+
+        let appData = {
+            password: rawSavedData.password ?? null,
+            suppliers: Array.isArray(rawSavedData.suppliers) ? rawSavedData.suppliers : [],
+            customerDebts: normalizeCustomerAccounts(rawSavedData.customerDebts)
+        };
+
+        function formatMoney(val) {
+            const num = Number(val) || 0;
+            return num.toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+        }
+
+        function updateDashboardStats() {
+            const totalCustomers = appData.customerDebts.reduce((sum, c) => sum + Math.max(0, Number(c.totalAmount) || 0), 0);
+            const totalSuppliers = appData.suppliers.reduce((sum, s) => sum + Math.max(0, Number(s.totalAmount) || 0), 0);
+            const net = totalCustomers - totalSuppliers;
+
+            document.getElementById('statTotalCustomerDebts').textContent = `${formatMoney(totalCustomers)} جنيه`;
+            document.getElementById('statTotalSupplierDebts').textContent = `${formatMoney(totalSuppliers)} جنيه`;
+
+            const netEl = document.getElementById('statNetBalance');
+            netEl.textContent = `${formatMoney(net)} جنيه`;
+            netEl.className = `text-2xl font-bold mt-1 ${net >= 0 ? 'text-blue-600' : 'text-danger'}`;
+
+            document.getElementById('statCounts').textContent = `${appData.customerDebts.length} عميل | ${appData.suppliers.length} تاجر`;
+        }
 
         function computeDeviceSignature(secretCode) {
             const raw = `${secretCode}|${navigator.userAgent}|${navigator.language}|${screen.width}x${screen.height}`;
@@ -314,6 +460,7 @@
             }
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('mainApp').classList.remove('hidden');
+            updateDashboardStats();
             switchTab('suppliers');
             renderSuppliersList();
             renderCustomerDebtsList();
@@ -334,6 +481,7 @@
             if (activeBtn) activeBtn.classList.add('bg-primary', 'text-white');
         }
 
+        // --- قسم الموردين ---
         function openAddSupplierModal() {
             document.getElementById('supplierNameInput').value = '';
             document.getElementById('supplierInitialAmount').value = '';
@@ -371,7 +519,7 @@
                 card.onclick = () => openSupplierDetails(supplier.id);
                 card.innerHTML = `
                     <h3 class="font-bold text-lg mb-2">${supplier.name}</h3>
-                    <p class="text-gray-600">اجمالي المستحق: <span class="text-danger font-bold">${supplier.totalAmount} جنيه</span></p>
+                    <p class="text-gray-600">اجمالي المستحق: <span class="text-danger font-bold">${formatMoney(supplier.totalAmount)} جنيه</span></p>
                     <p class="text-xs text-gray-400 mt-2">اخر تحديث: ${lastDate}</p>
                 `;
                 listEl.appendChild(card);
@@ -383,7 +531,7 @@
             const supplier = appData.suppliers.find(s => s.id === supplierId);
             if (!supplier) return;
             document.getElementById('supplierDetailsTitle').textContent = `تاجر: ${supplier.name}`;
-            document.getElementById('supplierTotalAmount').textContent = supplier.totalAmount;
+            document.getElementById('supplierTotalAmount').textContent = formatMoney(supplier.totalAmount);
             document.getElementById('supplierNewAmount').value = '';
             document.getElementById('supplierTransactionNote').value = '';
             renderSupplierTransactions(supplier);
@@ -415,7 +563,7 @@
                         <p class="font-semibold">${label}</p>
                         <p class="text-xs text-gray-500">${new Date(t.date).toLocaleDateString('ar-EG')}</p>
                     </div>
-                    <span class="font-bold ${t.type === 'add' ? 'text-danger' : 'text-green-600'}">${t.type === 'add' ? '+' : '-'}${t.amount} جنيه</span>
+                    <span class="font-bold ${t.type === 'add' ? 'text-danger' : 'text-green-600'}">${t.type === 'add' ? '+' : '-'}${formatMoney(t.amount)} جنيه</span>
                 `;
                 listEl.appendChild(item);
             });
@@ -443,92 +591,197 @@
 
             saveData();
             renderSupplierTransactions(supplier);
-            document.getElementById('supplierTotalAmount').textContent = supplier.totalAmount;
+            document.getElementById('supplierTotalAmount').textContent = formatMoney(supplier.totalAmount);
             document.getElementById('supplierNewAmount').value = '';
             document.getElementById('supplierTransactionNote').value = '';
             renderSuppliersList();
             sendNotification('تم تحديث دين التاجر', supplier.name);
         }
 
-        function openAddCustomerDebtModal() {
-            document.getElementById('addCustomerDebtModal').classList.remove('hidden');
-        }
-
-        function addCustomerDebt() {
-            const name = document.getElementById('customerNameInput').value.trim();
-            const amount = parseFloat(document.getElementById('customerAmountInput').value);
-            const date = document.getElementById('customerDateInput').value || new Date().toISOString().split('T')[0];
-            const notes = document.getElementById('customerNotesInput').value.trim();
-            if (!name || !amount || amount <= 0) return;
-
-            appData.customerDebts.push({
-                id: Date.now(),
-                name: name,
-                amount: amount,
-                date: date,
-                notes: notes,
-                paid: false
-            });
-
-            saveData();
-            closeModal('addCustomerDebtModal');
-            renderCustomerDebtsList();
-            sendNotification('تم اضافة دين عميل جديد', name);
+        // --- قسم العملاء (يدعم إضافة مشتريات جديدة أو دفع جزء لنفس العميل) ---
+        function openAddCustomerModal() {
             document.getElementById('customerNameInput').value = '';
             document.getElementById('customerAmountInput').value = '';
             document.getElementById('customerNotesInput').value = '';
+            const dateInput = document.getElementById('customerDateInput');
+            if (dateInput) dateInput.valueAsDate = new Date();
+            document.getElementById('addCustomerModal').classList.remove('hidden');
+        }
+
+        function addCustomer() {
+            const name = document.getElementById('customerNameInput').value.trim();
+            const amount = parseFloat(document.getElementById('customerAmountInput').value) || 0;
+            const dateVal = document.getElementById('customerDateInput').value;
+            const notes = document.getElementById('customerNotesInput').value.trim();
+            if (!name || amount <= 0) return;
+
+            // إذا كان العميل مسجلاً بنفس الاسم، نضيف المشتريات لحسابه مباشرة بدلاً من تكراره
+            const existingCustomer = appData.customerDebts.find(c => c.name.trim() === name);
+            const txDate = dateVal ? new Date(dateVal).toISOString() : new Date().toISOString();
+
+            if (existingCustomer) {
+                existingCustomer.transactions.push({
+                    date: txDate,
+                    amount: amount,
+                    type: 'add',
+                    note: notes || 'مشتريات إضافية'
+                });
+                existingCustomer.totalAmount = (Number(existingCustomer.totalAmount) || 0) + amount;
+            } else {
+                appData.customerDebts.push({
+                    id: Date.now(),
+                    name: name,
+                    totalAmount: amount,
+                    transactions: [{
+                        date: txDate,
+                        amount: amount,
+                        type: 'add',
+                        note: notes || 'رصيد مشتريات أولي'
+                    }]
+                });
+            }
+
+            saveData();
+            closeModal('addCustomerModal');
+            renderCustomerDebtsList();
+            sendNotification('تم تسجيل مشتريات للعميل', name);
         }
 
         function renderCustomerDebtsList() {
             const listEl = document.getElementById('customersDebtsList');
             listEl.innerHTML = '';
             if (appData.customerDebts.length === 0) {
-                listEl.innerHTML = '<p class="text-gray-500 text-center py-6">لا توجد ديون مسجلة على العملاء حالياً</p>';
+                listEl.innerHTML = '<p class="text-gray-500 col-span-full text-center py-6">لا يوجد عملاء أو ديون مسجلة حالياً</p>';
                 return;
             }
-            const sortedDebts = [...appData.customerDebts].sort((a, b) => new Date(b.date) - new Date(a.date));
-            sortedDebts.forEach(debt => {
+            appData.customerDebts.forEach(customer => {
+                const lastTx = customer.transactions[customer.transactions.length - 1];
+                const lastDate = lastTx ? new Date(lastTx.date).toLocaleDateString('ar-EG') : '-';
+                const isSettled = (Number(customer.totalAmount) || 0) <= 0;
                 const card = document.createElement('div');
-                card.className = `bg-white rounded-xl p-4 card-shadow ${debt.paid ? 'opacity-60' : ''}`;
+                card.className = `bg-white rounded-xl p-5 card-shadow cursor-pointer hover:shadow-lg transition-all ${isSettled ? 'opacity-75' : ''}`;
+                card.onclick = () => openCustomerDetails(customer.id);
                 card.innerHTML = `
-                    <div class="flex justify-between items-start gap-4">
-                        <div>
-                            <h4 class="font-bold text-lg ${debt.paid ? 'line-through' : ''}">${debt.name}</h4>
-                            <p class="text-gray-600">التاريخ: ${new Date(debt.date).toLocaleDateString('ar-EG')}</p>
-                            ${debt.notes ? `<p class="text-gray-500 text-sm mt-1">الحاجات: ${debt.notes}</p>` : ''}
-                        </div>
-                        <div class="text-left">
-                            <p class="text-xl font-bold text-danger ${debt.paid ? 'line-through' : ''}">${debt.amount} جنيه</p>
-                            <div class="flex flex-wrap gap-2 justify-end mt-2">
-                                <button type="button" onclick="toggleDebtPaid(${debt.id})" class="text-sm px-3 py-1 rounded ${debt.paid ? 'bg-gray-200 text-gray-700' : 'bg-green-100 text-green-700'}">
-                                    ${debt.paid ? 'تم الدفع' : 'تحديد كمدفوع'}
-                                </button>
-                                <button type="button" onclick="deleteCustomerDebt(${debt.id})" class="text-sm px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-danger">
-                                    <i class="fa fa-trash"></i> حذف
-                                </button>
-                            </div>
-                        </div>
+                    <div class="flex justify-between items-start gap-2 mb-2">
+                        <h3 class="font-bold text-lg">${customer.name}</h3>
+                        <span class="text-xs px-2.5 py-1 rounded-full font-semibold ${isSettled ? 'bg-green-100 text-primary' : 'bg-red-100 text-danger'}">
+                            ${isSettled ? 'مسدد بالكامل' : 'عليه دين'}
+                        </span>
                     </div>
+                    <p class="text-gray-600">المتبقي عليه: <span class="${isSettled ? 'text-primary' : 'text-danger'} font-bold">${formatMoney(customer.totalAmount)} جنيه</span></p>
+                    <p class="text-xs text-gray-400 mt-2">عدد العمليات: ${customer.transactions.length} | آخر تحديث: ${lastDate}</p>
                 `;
                 listEl.appendChild(card);
             });
         }
 
-        function deleteCustomerDebt(debtId) {
-            const debt = appData.customerDebts.find(d => d.id === debtId);
-            if (!debt) return;
-            const confirmed = confirm(`هل أنت متأكد من حذف دين العميل "${debt.name}" بقيمة ${debt.amount} جنيه؟`);
-            if (!confirmed) return;
-            appData.customerDebts = appData.customerDebts.filter(d => d.id !== debtId);
+        function openCustomerDetails(customerId) {
+            currentViewCustomerId = customerId;
+            const customer = appData.customerDebts.find(c => c.id === customerId);
+            if (!customer) return;
+            document.getElementById('customerDetailsTitle').textContent = `العميل: ${customer.name}`;
+            updateCustomerModalSummary(customer);
+            document.getElementById('customerNewAmount').value = '';
+            document.getElementById('customerTransactionNote').value = '';
+            renderCustomerTransactions(customer);
+            document.getElementById('customerDetailsModal').classList.remove('hidden');
+        }
+
+        function updateCustomerModalSummary(customer) {
+            const total = Number(customer.totalAmount) || 0;
+            document.getElementById('customerTotalAmount').textContent = formatMoney(total);
+            const badge = document.getElementById('customerStatusBadge');
+            if (total <= 0) {
+                badge.textContent = 'مسدد بالكامل';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-primary';
+            } else {
+                badge.textContent = 'حساب نشط';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-danger';
+            }
+        }
+
+        function renderCustomerTransactions(customer) {
+            const listEl = document.getElementById('customerTransactionsList');
+            listEl.innerHTML = '';
+            const orderedTransactions = [...customer.transactions].reverse();
+            orderedTransactions.forEach(t => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg flex justify-between items-center ${t.type === 'add' ? 'bg-red-50' : 'bg-green-50'}`;
+                const label = t.note || (t.type === 'add' ? 'مشتريات جديدة / زيادة دين' : 'دفع جزء من الحساب');
+                item.innerHTML = `
+                    <div>
+                        <p class="font-semibold">${label}</p>
+                        <p class="text-xs text-gray-500">${new Date(t.date).toLocaleDateString('ar-EG')}</p>
+                    </div>
+                    <span class="font-bold ${t.type === 'add' ? 'text-danger' : 'text-green-600'}">${t.type === 'add' ? '+' : '-'}${formatMoney(t.amount)} جنيه</span>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function addCustomerTransaction() {
+            const customer = appData.customerDebts.find(c => c.id === currentViewCustomerId);
+            const amount = parseFloat(document.getElementById('customerNewAmount').value);
+            const type = document.getElementById('customerTransactionType').value;
+            const note = document.getElementById('customerTransactionNote').value.trim();
+            if (!customer || !amount || amount <= 0) return;
+
+            customer.transactions.push({
+                date: new Date().toISOString(),
+                amount: amount,
+                type: type,
+                note: note
+            });
+
+            if (type === 'add') {
+                customer.totalAmount = (Number(customer.totalAmount) || 0) + amount;
+            } else {
+                customer.totalAmount = Math.max(0, (Number(customer.totalAmount) || 0) - amount);
+            }
+
             saveData();
+            renderCustomerTransactions(customer);
+            updateCustomerModalSummary(customer);
+            document.getElementById('customerNewAmount').value = '';
+            document.getElementById('customerTransactionNote').value = '';
+            renderCustomerDebtsList();
+            sendNotification('تم تحديث حساب العميل', customer.name);
+        }
+
+        function settleFullCustomerDebt() {
+            const customer = appData.customerDebts.find(c => c.id === currentViewCustomerId);
+            if (!customer) return;
+            const remaining = Number(customer.totalAmount) || 0;
+            if (remaining <= 0) {
+                alert('حساب هذا العميل مسدد بالكامل بالفعل.');
+                return;
+            }
+            const confirmed = confirm(`هل تريد تسجيل سداد المبلغ المتبقي بالكامل (${formatMoney(remaining)} جنيه) للعميل "${customer.name}"؟`);
+            if (!confirmed) return;
+
+            customer.transactions.push({
+                date: new Date().toISOString(),
+                amount: remaining,
+                type: 'pay',
+                note: 'تصفية وسداد الحساب بالكامل'
+            });
+            customer.totalAmount = 0;
+
+            saveData();
+            renderCustomerTransactions(customer);
+            updateCustomerModalSummary(customer);
             renderCustomerDebtsList();
         }
 
-        function toggleDebtPaid(debtId) {
-            const debt = appData.customerDebts.find(d => d.id === debtId);
-            if (!debt) return;
-            debt.paid = !debt.paid;
+        function deleteCurrentCustomer() {
+            const customer = appData.customerDebts.find(c => c.id === currentViewCustomerId);
+            if (!customer) return;
+            const confirmed = confirm(`هل أنت متأكد من حذف العميل "${customer.name}" وجميع سجل مشترياته ومدفوعاته؟`);
+            if (!confirmed) return;
+            appData.customerDebts = appData.customerDebts.filter(c => c.id !== currentViewCustomerId);
+            currentViewCustomerId = null;
             saveData();
+            closeModal('customerDetailsModal');
             renderCustomerDebtsList();
         }
 
@@ -570,6 +823,7 @@
 
         function saveData() {
             localStorage.setItem('supermarketAppData', JSON.stringify(appData));
+            updateDashboardStats();
         }
 
         function exportData() {
@@ -594,7 +848,7 @@
                     appData = {
                         password: parsed.password ?? appData.password,
                         suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
-                        customerDebts: Array.isArray(parsed.customerDebts) ? parsed.customerDebts : []
+                        customerDebts: normalizeCustomerAccounts(parsed.customerDebts)
                     };
                     saveData();
                     renderSuppliersList();
