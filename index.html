@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abuda Market Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#16a34a',
+                        secondary: '#f97316',
+                        danger: '#ef4444',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Cairo', sans-serif; }
+        .card-shadow { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- شاشة تفعيل الجهاز المحدد -->
+    <div id="deviceLockScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl card-shadow p-8 w-full max-w-md">
+            <div class="text-center mb-6">
+                <i class="fa fa-lock text-5xl text-danger mb-3"></i>
+                <h2 class="text-2xl font-bold">هذا الجهاز غير مفعّل</h2>
+                <p class="text-gray-500 mt-1">البرنامج مخصص للعمل على الجهاز المعتمد فقط. أدخل كود تفعيل الجهاز للمتابعة</p>
+            </div>
+            <div class="space-y-4">
+                <input type="password" id="deviceKeyInput" placeholder="كود تفعيل الجهاز" class="w-full px-4 py-3 border border-gray-200 rounded-lg text-lg">
+                <button type="button" onclick="activateDevice()" class="w-full bg-danger hover:bg-danger/90 text-white font-semibold py-3 rounded-lg text-lg">تفعيل هذا الجهاز</button>
+                <p id="deviceLockError" class="text-danger text-center hidden">كود تفعيل الجهاز غير صحيح</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl card-shadow p-8 w-full max-w-md">
+            <div class="text-center mb-6">
+                <i class="fa fa-shopping-cart text-5xl text-primary mb-3"></i>
+                <h2 class="text-2xl font-bold">Abuda Market Services</h2>
+                <p class="text-gray-500 mt-1">ادخل كلمة المرور للوصول للتطبيق</p>
+            </div>
+            <div class="space-y-4">
+                <input type="password" id="passwordInput" placeholder="كلمة المرور" class="w-full px-4 py-3 border border-gray-200 rounded-lg text-lg">
+                <button type="button" onclick="login()" class="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 rounded-lg text-lg">دخول</button>
+                <p id="loginError" class="text-danger text-center hidden">كلمة المرور غير صحيحة</p>
+                <p class="text-center text-gray-500 text-sm" id="firstTimeText"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="mainApp" class="hidden">
+        <header class="bg-primary text-white p-4 sticky top-0 z-50">
+            <div class="max-w-6xl mx-auto flex justify-between items-center">
+                <h1 class="text-xl font-bold">Abuda Market Services</h1>
+                <button type="button" onclick="logout()" class="text-white/90 hover:text-white"><i class="fa fa-sign-out mr-1"></i> خروج</button>
+            </div>
+        </header>
+
+        <div class="max-w-6xl mx-auto p-4">
+            <div class="flex mb-6 bg-white rounded-xl p-1 card-shadow">
+                <button type="button" id="tabBtn-suppliers" class="tab-btn flex-1 py-3 rounded-lg font-semibold bg-primary text-white" onclick="switchTab('suppliers')"><i class="fa fa-truck mr-1"></i> الموردين</button>
+                <button type="button" id="tabBtn-customers" class="tab-btn flex-1 py-3 rounded-lg font-semibold" onclick="switchTab('customers')"><i class="fa fa-users mr-1"></i> العملاء</button>
+                <button type="button" id="tabBtn-settings" class="tab-btn flex-1 py-3 rounded-lg font-semibold" onclick="switchTab('settings')"><i class="fa fa-cog mr-1"></i> الاعدادات</button>
+            </div>
+
+            <!-- تبويب الموردين -->
+            <div id="suppliersTab" class="tab-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">قائمة الموردين والتجار</h2>
+                    <button type="button" onclick="openAddSupplierModal()" class="bg-primary text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة تاجر جديد</button>
+                </div>
+                <div id="suppliersList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- تبويب العملاء -->
+            <div id="customersTab" class="tab-content hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">الديون على العملاء</h2>
+                    <button type="button" onclick="openAddCustomerDebtModal()" class="bg-secondary text-white px-4 py-2 rounded-lg font-semibold"><i class="fa fa-plus mr-1"></i> اضافة دين جديد</button>
+                </div>
+                <div id="customersDebtsList" class="space-y-3"></div>
+            </div>
+
+            <!-- تبويب الإعدادات -->
+            <div id="settingsTab" class="tab-content hidden">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-xl font-bold mb-4">الاعدادات والنسخ الاحتياطي</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-1 font-semibold">كلمة المرور القديمة</label>
+                            <input type="password" id="oldPasswordInput" class="w-full px-4 py-3 border border-gray-200 rounded-lg" placeholder="ادخل كلمة المرور القديمة">
+                        </div>
+                        <div>
+                            <label class="block mb-1 font-semibold">كلمة المرور الجديدة</label>
+                            <input type="password" id="newPasswordInput" class="w-full px-4 py-3 border border-gray-200 rounded-lg" placeholder="ادخل كلمة المرور الجديدة">
+                        </div>
+                        <button type="button" onclick="changePassword()" class="bg-primary text-white px-6 py-3 rounded-lg font-semibold">حفظ كلمة المرور</button>
+                        <hr class="my-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <button type="button" onclick="exportData()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold w-full"><i class="fa fa-download mr-1"></i> تصدير نسخة احتياطية</button>
+                            <label class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-lg font-semibold w-full text-center cursor-pointer">
+                                <i class="fa fa-upload mr-1"></i> استيراد نسخة احتياطية
+                                <input type="file" id="importFileInput" accept=".json,application/json" onchange="importData(event)" class="hidden">
+                            </label>
+                        </div>
+                        <hr class="my-6">
+                        <button type="button" onclick="revokeDeviceActivation()" class="bg-red-100 hover:bg-red-200 text-danger px-6 py-3 rounded-lg font-semibold w-full">
+                            <i class="fa fa-ban mr-1"></i> إلغاء تفعيل هذا الجهاز
+                        </button>
+                        <p class="text-xs text-gray-500">ملاحظة: يتم حفظ البيانات وتفعيل الجهاز محلياً في المتصفح الحالي؛ يُنصح بتصدير نسخة احتياطية بشكل دوري.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="text-center py-6 text-gray-500 text-sm mt-8">
+            <p>© جميع الحقوق محفوظة | تطوير: Samer Sameh</p>
+            <p class="text-xs text-gray-400 mt-1">created by samer sameh</p>
+        </footer>
+    </div>
+
+    <!-- نافذة إضافة تاجر -->
+    <div id="addSupplierModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">اضافة تاجر جديد</h3>
+            <div class="space-y-4">
+                <input type="text" id="supplierNameInput" placeholder="اسم التاجر" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <input type="number" step="0.01" id="supplierInitialAmount" placeholder="المبلغ الاولي المستحق عليه" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal('addSupplierModal')" class="flex-1 bg-gray-200 py-3 rounded-lg font-semibold">الغاء</button>
+                    <button type="button" onclick="addSupplier()" class="flex-1 bg-primary text-white py-3 rounded-lg font-semibold">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل التاجر -->
+    <div id="supplierDetailsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center gap-2 mb-4">
+                <h3 id="supplierDetailsTitle" class="text-xl font-bold"></h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="deleteCurrentSupplier()" class="bg-red-100 hover:bg-red-200 text-danger px-3 py-1.5 rounded-lg text-sm font-semibold">
+                        <i class="fa fa-trash mr-1"></i> حذف التاجر
+                    </button>
+                    <button type="button" onclick="closeModal('supplierDetailsModal')" class="text-gray-500 text-2xl leading-none px-2">×</button>
+                </div>
+            </div>
+            <div class="mb-4 p-4 bg-green-50 rounded-lg">
+                <p class="font-bold text-lg">اجمالي المبلغ المستحق: <span id="supplierTotalAmount" class="text-primary"></span> جنيه</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+                <input type="number" step="0.01" id="supplierNewAmount" placeholder="مبلغ جديد" class="px-3 py-2 border border-gray-200 rounded-lg">
+                <select id="supplierTransactionType" class="px-3 py-2 border border-gray-200 rounded-lg">
+                    <option value="add">زيادة دين</option>
+                    <option value="pay">دفع جزء</option>
+                </select>
+                <button type="button" onclick="addSupplierTransaction()" class="bg-primary text-white px-4 py-2 rounded-lg font-semibold">اضافة</button>
+            </div>
+            <input type="text" id="supplierTransactionNote" placeholder="ملاحظة أو بيان الفاتورة (اختياري)" class="w-full px-3 py-2 border border-gray-200 rounded-lg mb-4">
+            <h4 class="font-semibold mb-2">سجل المعاملات والحاجات:</h4>
+            <div id="supplierTransactionsList" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة دين عميل -->
+    <div id="addCustomerDebtModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">اضافة دين عميل جديد</h3>
+            <div class="space-y-4">
+                <input type="text" id="customerNameInput" placeholder="اسم العميل" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <input type="number" step="0.01" id="customerAmountInput" placeholder="قيمة الدين" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <input type="date" id="customerDateInput" class="w-full px-4 py-3 border border-gray-200 rounded-lg">
+                <textarea id="customerNotesInput" placeholder="ملاحظات (اي الحاجات ال اخدها العميل)" class="w-full px-4 py-3 border border-gray-200 rounded-lg" rows="2"></textarea>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeModal('addCustomerDebtModal')" class="flex-1 bg-gray-200 py-3 rounded-lg font-semibold">الغاء</button>
+                    <button type="button" onclick="addCustomerDebt()" class="flex-1 bg-secondary text-white py-3 rounded-lg font-semibold">حفظ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEVICE_ACTIVATION_CODE = 'SAMER-2026-S8K4-M9X2';
+        const DEVICE_STORAGE_KEY = 'abudaMarketAllowedDeviceToken';
+
+        let appData = JSON.parse(localStorage.getItem('supermarketAppData')) || { password: null, suppliers: [], customerDebts: [] };
+        let currentViewSupplierId = null;
+
+        function computeDeviceSignature(secretCode) {
+            const raw = `${secretCode}|${navigator.userAgent}|${navigator.language}|${screen.width}x${screen.height}`;
+            let hash = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+                hash ^= raw.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16);
+        }
+
+        function isDeviceActivated() {
+            const savedToken = localStorage.getItem(DEVICE_STORAGE_KEY);
+            return Boolean(savedToken) && savedToken === computeDeviceSignature(DEVICE_ACTIVATION_CODE);
+        }
+
+        function syncAccessScreens() {
+            const lockEl = document.getElementById('deviceLockScreen');
+            const loginEl = document.getElementById('loginScreen');
+            const mainEl = document.getElementById('mainApp');
+
+            if (!isDeviceActivated()) {
+                lockEl.classList.remove('hidden');
+                loginEl.classList.add('hidden');
+                mainEl.classList.add('hidden');
+            } else {
+                lockEl.classList.add('hidden');
+                mainEl.classList.add('hidden');
+                loginEl.classList.remove('hidden');
+                checkFirstTime();
+            }
+        }
+
+        function activateDevice() {
+            const inputEl = document.getElementById('deviceKeyInput');
+            const errorEl = document.getElementById('deviceLockError');
+            if (inputEl.value.trim() === DEVICE_ACTIVATION_CODE) {
+                localStorage.setItem(DEVICE_STORAGE_KEY, computeDeviceSignature(DEVICE_ACTIVATION_CODE));
+                errorEl.classList.add('hidden');
+                inputEl.value = '';
+                syncAccessScreens();
+            } else {
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function revokeDeviceActivation() {
+            const confirmed = confirm('هل أنت متأكد من إلغاء تفعيل هذا الجهاز؟ سيُطلب كود التفعيل مجدداً لفتح التطبيق عليه.');
+            if (!confirmed) return;
+            localStorage.removeItem(DEVICE_STORAGE_KEY);
+            syncAccessScreens();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            syncAccessScreens();
+            const dateInput = document.getElementById('customerDateInput');
+            if (dateInput) dateInput.valueAsDate = new Date();
+
+            const deviceInput = document.getElementById('deviceKeyInput');
+            deviceInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') activateDevice();
+            });
+
+            const passInput = document.getElementById('passwordInput');
+            passInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') login();
+            });
+        });
+
+        function checkFirstTime() {
+            if (appData.password === null) {
+                document.getElementById('firstTimeText').textContent = 'هذا اول تشغيل للتطبيق، من فضلك ضع كلمة مرور جديدة';
+            } else {
+                document.getElementById('firstTimeText').textContent = '';
+            }
+        }
+
+        function login() {
+            if (!isDeviceActivated()) {
+                syncAccessScreens();
+                return;
+            }
+            const pass = document.getElementById('passwordInput').value;
+            const errorEl = document.getElementById('loginError');
+            if (appData.password === null) {
+                if (!pass) {
+                    errorEl.textContent = 'من فضلك أدخل كلمة مرور أولاً';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                appData.password = pass;
+                saveData();
+                errorEl.classList.add('hidden');
+                openApp();
+                return;
+            }
+            if (pass === appData.password) {
+                errorEl.classList.add('hidden');
+                openApp();
+            } else {
+                errorEl.textContent = 'كلمة المرور غير صحيحة';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function openApp() {
+            if (!isDeviceActivated()) {
+                syncAccessScreens();
+                return;
+            }
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            switchTab('suppliers');
+            renderSuppliersList();
+            renderCustomerDebtsList();
+        }
+
+        function logout() {
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('passwordInput').value = '';
+            checkFirstTime();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('bg-primary', 'text-white'));
+            document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tabBtn-${tabName}`);
+            if (activeBtn) activeBtn.classList.add('bg-primary', 'text-white');
+        }
+
+        function openAddSupplierModal() {
+            document.getElementById('supplierNameInput').value = '';
+            document.getElementById('supplierInitialAmount').value = '';
+            document.getElementById('addSupplierModal').classList.remove('hidden');
+        }
+
+        function addSupplier() {
+            const name = document.getElementById('supplierNameInput').value.trim();
+            const initialAmount = parseFloat(document.getElementById('supplierInitialAmount').value) || 0;
+            if (!name) return;
+            appData.suppliers.push({
+                id: Date.now(),
+                name: name,
+                totalAmount: initialAmount,
+                transactions: [{ date: new Date().toISOString(), amount: initialAmount, type: 'add', note: 'رصيد اولي' }]
+            });
+            saveData();
+            closeModal('addSupplierModal');
+            renderSuppliersList();
+            sendNotification('تم اضافة تاجر جديد', name);
+        }
+
+        function renderSuppliersList() {
+            const listEl = document.getElementById('suppliersList');
+            listEl.innerHTML = '';
+            if (appData.suppliers.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-500 col-span-full text-center py-6">لا يوجد تجار مسجلون حالياً</p>';
+                return;
+            }
+            appData.suppliers.forEach(supplier => {
+                const lastTx = supplier.transactions[supplier.transactions.length - 1];
+                const lastDate = lastTx ? new Date(lastTx.date).toLocaleDateString('ar-EG') : '-';
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl p-5 card-shadow cursor-pointer hover:shadow-lg transition-all';
+                card.onclick = () => openSupplierDetails(supplier.id);
+                card.innerHTML = `
+                    <h3 class="font-bold text-lg mb-2">${supplier.name}</h3>
+                    <p class="text-gray-600">اجمالي المستحق: <span class="text-danger font-bold">${supplier.totalAmount} جنيه</span></p>
+                    <p class="text-xs text-gray-400 mt-2">اخر تحديث: ${lastDate}</p>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function openSupplierDetails(supplierId) {
+            currentViewSupplierId = supplierId;
+            const supplier = appData.suppliers.find(s => s.id === supplierId);
+            if (!supplier) return;
+            document.getElementById('supplierDetailsTitle').textContent = `تاجر: ${supplier.name}`;
+            document.getElementById('supplierTotalAmount').textContent = supplier.totalAmount;
+            document.getElementById('supplierNewAmount').value = '';
+            document.getElementById('supplierTransactionNote').value = '';
+            renderSupplierTransactions(supplier);
+            document.getElementById('supplierDetailsModal').classList.remove('hidden');
+        }
+
+        function deleteCurrentSupplier() {
+            const supplier = appData.suppliers.find(s => s.id === currentViewSupplierId);
+            if (!supplier) return;
+            const confirmed = confirm(`هل أنت متأكد من حذف التاجر "${supplier.name}" وجميع معاملاته؟`);
+            if (!confirmed) return;
+            appData.suppliers = appData.suppliers.filter(s => s.id !== currentViewSupplierId);
+            currentViewSupplierId = null;
+            saveData();
+            closeModal('supplierDetailsModal');
+            renderSuppliersList();
+        }
+
+        function renderSupplierTransactions(supplier) {
+            const listEl = document.getElementById('supplierTransactionsList');
+            listEl.innerHTML = '';
+            const orderedTransactions = [...supplier.transactions].reverse();
+            orderedTransactions.forEach(t => {
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg flex justify-between items-center ${t.type === 'add' ? 'bg-red-50' : 'bg-green-50'}`;
+                const label = t.note || (t.type === 'add' ? 'زيادة دين' : 'دفع جزء');
+                item.innerHTML = `
+                    <div>
+                        <p class="font-semibold">${label}</p>
+                        <p class="text-xs text-gray-500">${new Date(t.date).toLocaleDateString('ar-EG')}</p>
+                    </div>
+                    <span class="font-bold ${t.type === 'add' ? 'text-danger' : 'text-green-600'}">${t.type === 'add' ? '+' : '-'}${t.amount} جنيه</span>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function addSupplierTransaction() {
+            const supplier = appData.suppliers.find(s => s.id === currentViewSupplierId);
+            const amount = parseFloat(document.getElementById('supplierNewAmount').value);
+            const type = document.getElementById('supplierTransactionType').value;
+            const note = document.getElementById('supplierTransactionNote').value.trim();
+            if (!supplier || !amount || amount <= 0) return;
+
+            supplier.transactions.push({
+                date: new Date().toISOString(),
+                amount: amount,
+                type: type,
+                note: note
+            });
+
+            if (type === 'add') {
+                supplier.totalAmount += amount;
+            } else {
+                supplier.totalAmount -= amount;
+            }
+
+            saveData();
+            renderSupplierTransactions(supplier);
+            document.getElementById('supplierTotalAmount').textContent = supplier.totalAmount;
+            document.getElementById('supplierNewAmount').value = '';
+            document.getElementById('supplierTransactionNote').value = '';
+            renderSuppliersList();
+            sendNotification('تم تحديث دين التاجر', supplier.name);
+        }
+
+        function openAddCustomerDebtModal() {
+            document.getElementById('addCustomerDebtModal').classList.remove('hidden');
+        }
+
+        function addCustomerDebt() {
+            const name = document.getElementById('customerNameInput').value.trim();
+            const amount = parseFloat(document.getElementById('customerAmountInput').value);
+            const date = document.getElementById('customerDateInput').value || new Date().toISOString().split('T')[0];
+            const notes = document.getElementById('customerNotesInput').value.trim();
+            if (!name || !amount || amount <= 0) return;
+
+            appData.customerDebts.push({
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                date: date,
+                notes: notes,
+                paid: false
+            });
+
+            saveData();
+            closeModal('addCustomerDebtModal');
+            renderCustomerDebtsList();
+            sendNotification('تم اضافة دين عميل جديد', name);
+            document.getElementById('customerNameInput').value = '';
+            document.getElementById('customerAmountInput').value = '';
+            document.getElementById('customerNotesInput').value = '';
+        }
+
+        function renderCustomerDebtsList() {
+            const listEl = document.getElementById('customersDebtsList');
+            listEl.innerHTML = '';
+            if (appData.customerDebts.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-500 text-center py-6">لا توجد ديون مسجلة على العملاء حالياً</p>';
+                return;
+            }
+            const sortedDebts = [...appData.customerDebts].sort((a, b) => new Date(b.date) - new Date(a.date));
+            sortedDebts.forEach(debt => {
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-xl p-4 card-shadow ${debt.paid ? 'opacity-60' : ''}`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-4">
+                        <div>
+                            <h4 class="font-bold text-lg ${debt.paid ? 'line-through' : ''}">${debt.name}</h4>
+                            <p class="text-gray-600">التاريخ: ${new Date(debt.date).toLocaleDateString('ar-EG')}</p>
+                            ${debt.notes ? `<p class="text-gray-500 text-sm mt-1">الحاجات: ${debt.notes}</p>` : ''}
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xl font-bold text-danger ${debt.paid ? 'line-through' : ''}">${debt.amount} جنيه</p>
+                            <div class="flex flex-wrap gap-2 justify-end mt-2">
+                                <button type="button" onclick="toggleDebtPaid(${debt.id})" class="text-sm px-3 py-1 rounded ${debt.paid ? 'bg-gray-200 text-gray-700' : 'bg-green-100 text-green-700'}">
+                                    ${debt.paid ? 'تم الدفع' : 'تحديد كمدفوع'}
+                                </button>
+                                <button type="button" onclick="deleteCustomerDebt(${debt.id})" class="text-sm px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-danger">
+                                    <i class="fa fa-trash"></i> حذف
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function deleteCustomerDebt(debtId) {
+            const debt = appData.customerDebts.find(d => d.id === debtId);
+            if (!debt) return;
+            const confirmed = confirm(`هل أنت متأكد من حذف دين العميل "${debt.name}" بقيمة ${debt.amount} جنيه؟`);
+            if (!confirmed) return;
+            appData.customerDebts = appData.customerDebts.filter(d => d.id !== debtId);
+            saveData();
+            renderCustomerDebtsList();
+        }
+
+        function toggleDebtPaid(debtId) {
+            const debt = appData.customerDebts.find(d => d.id === debtId);
+            if (!debt) return;
+            debt.paid = !debt.paid;
+            saveData();
+            renderCustomerDebtsList();
+        }
+
+        function changePassword() {
+            const oldPassInput = document.getElementById('oldPasswordInput');
+            const newPassInput = document.getElementById('newPasswordInput');
+            const oldPass = oldPassInput.value;
+            const newPass = newPassInput.value;
+
+            if (!oldPass || !newPass) {
+                alert('من فضلك أدخل كلمة المرور القديمة وكلمة المرور الجديدة');
+                return;
+            }
+
+            if (appData.password !== null && oldPass !== appData.password) {
+                alert('كلمة المرور القديمة غير صحيحة');
+                return;
+            }
+
+            appData.password = newPass;
+            saveData();
+            oldPassInput.value = '';
+            newPassInput.value = '';
+            alert('تم تغيير كلمة المرور بنجاح');
+        }
+
+        function sendNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: body,
+                    icon: 'https://cdn-icons-png.flaticon.com/512/263/263144.png'
+                });
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function saveData() {
+            localStorage.setItem('supermarketAppData', JSON.stringify(appData));
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Abuda_Market_Services_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid format');
+                    appData = {
+                        password: parsed.password ?? appData.password,
+                        suppliers: Array.isArray(parsed.suppliers) ? parsed.suppliers : [],
+                        customerDebts: Array.isArray(parsed.customerDebts) ? parsed.customerDebts : []
+                    };
+                    saveData();
+                    renderSuppliersList();
+                    renderCustomerDebtsList();
+                    alert('تم استيراد النسخة الاحتياطية بنجاح');
+                } catch (err) {
+                    alert('تعذر قراءة الملف؛ تأكد أنه ملف JSON صالح صادر من التطبيق.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
